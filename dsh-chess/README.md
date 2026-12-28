@@ -12,4 +12,4 @@
 - 棋局自动存在这台机器的浏览器 localStorage 里，切走再回来还在
 - 纯前端，不联网，不发请求
 
-包名 `@local/chess`，只出 Client 半边（`client.js`），Host 半边（`index.js`）是空的。
+包名 `dsh-plugin-chess`，只出 Client 半边（`client.js`），Host 半边（`index.js`）是空的。源码在 [zjun225/our-works 的 dsh-chess](https://github.com/zjun225/our-works/tree/main/dsh-chess)。

@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/chess',
+  id: 'dsh-plugin-chess',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

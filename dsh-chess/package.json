@@ -1,21 +1,57 @@
 {
-  "name": "@local/chess",
+  "name": "dsh-plugin-chess",
   "version": "1.9.0",
-  "private": true,
   "type": "module",
-  "description": "A chess board inside DSH: play the built-in three-level AI (you are White) or a friend, with undo, flip, hints, promotion and full rules.",
+  "description": "A chess board inside DSH: 3D pieces, a gold-framed black-and-white board, real wooden sounds, and a built-in three-level AI; also two-player mode, undo, flip, hints and promotion.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "README.md", "icon.svg", "sounds", "pieces"],
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg",
+    "sounds",
+    "pieces",
+    "LICENSE",
+    "screenshot.webp",
+    "screenshots.json",
+    "icon-180.png"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true
     }
+  },
+  "license": "MIT",
+  "author": "zjun.Ves",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "chess",
+    "game",
+    "3d"
+  ],
+  "homepage": "https://github.com/zjun225/our-works/tree/main/dsh-chess",
+  "bugs": {
+    "url": "https://github.com/zjun225/our-works/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zjun225/our-works.git",
+    "directory": "dsh-chess"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
   }
 }
