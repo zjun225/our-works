@@ -1,0 +1,30 @@
+; 十三号公会证 · Godot 4.7 工程
+config_version=5
+
+[application]
+
+config/name="十三号公会证"
+config/description="边境镇的一级冒险者，公会证编号 013。"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=true

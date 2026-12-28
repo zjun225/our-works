@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七灯之地 · 交互地图</title>
+<style>
+  :root{
+    --paper:#e8e0cf; --paper2:#d8cdb6; --ink:#2b2620; --ink2:#5b5346;
+    --grey:#8f8a80; --ash:#cfc9bd; --lamp:#e0a83c; --blood:#8c3a2e;
+    --line:#a89a80; --panel:#f2ece0; --edge:#b9ab92;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 20% -10%, #f3ecdd 0%, transparent 60%),
+      radial-gradient(900px 600px at 110% 110%, #d9cfba 0%, transparent 55%),
+      #e6ddca;
+    color:var(--ink);
+    font-family:"Georgia","Songti SC","SimSun",serif;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{
+    display:flex; align-items:baseline; gap:14px;
+    padding:14px 20px 10px; border-bottom:1px solid var(--edge);
+  }
+  header h1{font-size:19px;margin:0;letter-spacing:.18em;font-weight:600}
+  header .sub{font-size:12px;color:var(--ink2);letter-spacing:.08em}
+  header .sp{flex:1}
+  .chip{font-size:12px;color:var(--ink2);border:1px solid var(--edge);
+        padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.35)}
+  main{flex:1;min-height:0;display:flex}
+  #stage{flex:1;min-width:0;position:relative;overflow:hidden}
+  svg{display:block;width:100%;height:100%;cursor:crosshair}
+
+  aside{
+    width:342px;flex:0 0 auto;border-left:1px solid var(--edge);
+    background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.18));
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .tabs{display:flex;border-bottom:1px solid var(--edge)}
+  .tab{flex:1;padding:10px 0;text-align:center;font-size:13px;cursor:pointer;color:var(--ink2);letter-spacing:.1em}
+  .tab.on{color:var(--ink);background:rgba(255,255,255,.5);box-shadow:inset 0 -2px 0 var(--lamp)}
+  .body{flex:1;overflow:auto;padding:16px}
+  h2{font-size:15px;margin:0 0 6px;letter-spacing:.1em}
+  h3{font-size:12px;margin:16px 0 6px;letter-spacing:.16em;color:var(--ink2);font-weight:600}
+  p{font-size:13.5px;line-height:1.85;margin:0 0 10px;color:#2f2a24}
+  .meta{font-size:12px;color:var(--ink2);margin-bottom:12px}
+  .tag{display:inline-block;font-size:11px;border:1px solid var(--edge);border-radius:12px;
+       padding:2px 8px;margin:0 6px 6px 0;color:var(--ink2);background:rgba(255,255,255,.4)}
+  .stat{display:flex;gap:10px;margin:8px 0 12px}
+  .stat div{flex:1;border:1px solid var(--edge);border-radius:8px;padding:8px;text-align:center;background:rgba(255,255,255,.42)}
+  .stat b{display:block;font-size:17px;margin-top:2px}
+  .stat span{font-size:11px;color:var(--ink2);letter-spacing:.1em}
+  button{
+    font-family:inherit;font-size:13px;cursor:pointer;
+    border:1px solid var(--edge);background:rgba(255,255,255,.55);
+    color:var(--ink);padding:8px 12px;border-radius:8px;letter-spacing:.06em;
+  }
+  button:hover{background:#fff;border-color:var(--line)}
+  button.primary{background:var(--lamp);border-color:#c08f2c;color:#2a2418;font-weight:600}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .hint{font-size:11.5px;color:var(--ink2);line-height:1.7}
+  .log{font-size:12px;line-height:1.75;color:var(--ink2);border-top:1px dashed var(--edge);margin-top:12px;padding-top:10px}
+  .log div{margin-bottom:3px}
+  .big{font-size:26px;font-weight:700;text-align:center;letter-spacing:.06em;margin:6px 0}
+  .rollmod{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--ink2)}
+  select,input{font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--edge);
+    border-radius:6px;background:rgba(255,255,255,.6);color:var(--ink);width:70px}
+  select{width:110px}
+  /* 地图元素 */
+  .region{cursor:pointer;transition:filter .18s;stroke:#8f836d;stroke-width:1.2;stroke-opacity:.55}
+  .region:hover{filter:brightness(1.06) saturate(1.15)}
+  .label{font-size:13px;fill:#241f19;letter-spacing:.14em;text-shadow:0 1px 0 rgba(255,255,255,.65);pointer-events:none;user-select:none}
+  .label.big{font-size:15px;letter-spacing:.2em;fill:#2b2620}
+  .node{cursor:pointer}
+  .node .halo{opacity:.0;transition:opacity .2s}
+  .node:hover .halo,.node.on .halo{opacity:.55}
+  .fog{opacity:1;pointer-events:none}
+  .fog.off{opacity:0}
+  .road{fill:none;stroke:#9c8f77;stroke-width:2;stroke-dasharray:7 6;opacity:.75}
+  .road.sea{stroke:#7f93a3;stroke-dasharray:3 7}
+  .player{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  .ash{fill:#cfc9bd;opacity:.9}
+</style>
+</head>
+<body>
+<header>
+  <h1>七 灯 之 地</h1>
+  <span class="sub">灰落三百年 · 北方边境图</span>
+  <span class="sp"></span>
+  <span class="chip" id="chipTurn">第 1 回合</span>
+  <span class="chip" id="chipWeather">天气：—</span>
+  <span class="chip" id="chipHere">所在：瑟兰</span>
+</header>
+
+<main>
+  <div id="stage">
+    <svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="lampGlow"><stop offset="0%" stop-color="#f6d98a" stop-opacity=".95"/>
+          <stop offset="55%" stop-color="#e0a83c" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#e0a83c" stop-opacity="0"/></radialGradient>
+        <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b9c3c8"/><stop offset="100%" stop-color="#93a3ac"/></linearGradient>
+        <linearGradient id="plainG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e2d8c2"/><stop offset="100%" stop-color="#d3c7ab"/></linearGradient>
+        <linearGradient id="forestG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b9c2a4"/><stop offset="100%" stop-color="#9aa986"/></linearGradient>
+        <linearGradient id="ruinG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c9bfae"/><stop offset="100%" stop-color="#a99c87"/></linearGradient>
+        <radialGradient id="fogG"><stop offset="0%" stop-color="#f6f1e6" stop-opacity=".96"/><stop offset="62%" stop-color="#f2ecdf" stop-opacity=".8"/><stop offset="100%" stop-color="#efe9dc" stop-opacity="0"/></radialGradient>
+        <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="1.2" cy="1.6" r=".7" fill="#7d7360" opacity=".11"/>
+          <circle cx="4.6" cy="4.1" r=".5" fill="#5a5142" opacity=".08"/>
+        </pattern>
+      </defs>
+
+      <!-- 底纸 -->
+      <rect x="0" y="0" width="1000" height="700" fill="#ded2ba"/>
+      <rect x="0" y="0" width="1000" height="700" fill="url(#plainG)"/>
+      <rect x="0" y="0" width="1000" height="700" fill="url(#grain)"/>
+
+      <!-- 海 -->
+      <path d="M0 470 C 90 460, 150 500, 230 480 C 300 462, 330 520, 300 570 C 270 620, 180 650, 90 630 C 40 620, 0 600, 0 570 Z" fill="url(#seaG)" opacity=".85" class="region" data-k="sea"/>
+      <text class="label" x="118" y="648" fill="#39464e">黑潮岸</text>
+
+      <!-- 灰原 -->
+      <path class="ash region" data-k="ashfield" d="M300 120 C 400 88, 520 100, 588 150 C 640 190, 610 262, 548 292 C 470 330, 372 312, 318 268 C 268 228, 258 152, 300 120 Z"/>
+      <text class="label" x="380" y="212">灰 原</text>
+      <text class="label" x="386" y="236" style="font-size:10.5px;fill:#7a7264">（无灯区）</text>
+
+      <!-- 绿帷林 -->
+      <path class="region" data-k="forest" d="M640 330 C 720 300, 830 318, 868 382 C 900 436, 858 508, 790 526 C 716 546, 640 512, 616 456 C 596 410, 604 350, 640 330 Z" fill="url(#forestG)"/>
+      <text class="label" x="700" y="420">绿 帷 林</text>
+
+      <!-- 旧都废墟 -->
+      <path class="region" data-k="ruin" d="M560 60 C 634 44, 720 62, 748 112 C 772 156, 736 202, 676 214 C 612 226, 552 198, 538 152 C 526 112, 526 72, 560 60 Z" fill="url(#ruinG)"/>
+      <text class="label" x="578" y="182">旧都 · 卡尔隆</text>
+
+      <!-- 断桥谷 -->
+      <path class="region" data-k="pass" d="M430 330 C 486 318, 540 336, 548 384 C 556 432, 514 462, 462 456 C 412 450, 392 404, 400 372 C 404 350, 412 336, 430 330 Z" fill="#d8ccb2"/>
+      <text class="label" x="436" y="398">断 桥 谷</text>
+
+      <!-- 盐下矿 -->
+      <path class="region" data-k="mine" d="M228 330 C 286 318, 336 344, 334 392 C 332 440, 284 464, 236 450 C 190 436, 180 396, 192 366 C 200 348, 210 336, 228 330 Z" fill="#c7bda9"/>
+      <text class="label" x="196" y="428">盐 下 矿</text>
+
+      <!-- 瑟兰 -->
+      <path class="region" data-k="seran" d="M300 500 C 360 486, 414 506, 420 546 C 426 586, 384 614, 332 606 C 282 598, 258 566, 268 536 C 274 518, 286 506, 300 500 Z" fill="#dcceb0"/>
+      <text class="label" x="318" y="556">瑟 兰（第七灯）</text>
+
+      <!-- 道路 -->
+      <path class="road" d="M330 520 C 360 470, 380 430, 440 400"/>
+      <path class="road" d="M468 380 C 440 300, 420 260, 404 240"/>
+      <path class="road" d="M500 366 C 540 350, 580 340, 618 356"/>
+      <path class="road sea" d="M300 570 C 240 590, 190 600, 150 596"/>
+      <path class="road" d="M360 508 C 420 470, 470 440, 520 420"/>
+      <path class="road" d="M600 150 C 600 240, 570 300, 540 340"/>
+
+      <!-- 灯（节点） -->
+      <g class="node" data-k="seran" transform="translate(320,520)">
+        <circle class="halo" r="34" fill="url(#lampGlow)"/>
+        <circle r="13" fill="#e0a83c" stroke="#8a6520" stroke-width="1.6"/>
+        <circle r="5" fill="#fff6dc"/>
+      </g>
+      <g class="node" data-k="ruin" transform="translate(640,128)">
+        <circle class="halo" r="46" fill="url(#lampGlow)"/>
+        <circle r="15" fill="#e0a83c" stroke="#8a6520" stroke-width="1.6"/>
+        <circle r="6" fill="#fff6dc"/>
+      </g>
+      <g class="node" data-k="forest" transform="translate(760,432)">
+        <circle class="halo" r="26" fill="url(#lampGlow)"/>
+        <circle r="10" fill="#c8b06a" stroke="#8a6520" stroke-width="1.4" opacity=".85"/>
+      </g>
+      <g class="node" data-k="mine" transform="translate(258,382)">
+        <circle class="halo" r="24" fill="url(#lampGlow)"/>
+        <circle r="9" fill="#9c8f77" stroke="#6f6555" stroke-width="1.4"/>
+      </g>
+      <g class="node" data-k="pass" transform="translate(470,388)">
+        <circle class="halo" r="22" fill="url(#lampGlow)"/>
+        <circle r="8" fill="#9c8f77" stroke="#6f6555" stroke-width="1.4"/>
+      </g>
+      <g class="node" data-k="ashfield" transform="translate(452,214)">
+        <circle class="halo" r="22" fill="url(#lampGlow)"/>
+        <circle r="8" fill="#bdb5a6" stroke="#8d8578" stroke-width="1.4"/>
+      </g>
+      <g class="node" data-k="sea" transform="translate(140,592)">
+        <circle class="halo" r="22" fill="url(#lampGlow)"/>
+        <circle r="8" fill="#8ea1ab" stroke="#5f727c" stroke-width="1.4"/>
+      </g>
+
+      <!-- 玩家标记 -->
+      <g class="player" id="player" transform="translate(320,540)" style="transition:transform .5s">
+        <path d="M0 0 L -7 -14 L 0 -9 L 7 -14 Z" fill="#8c3a2e" stroke="#5e231a" stroke-width="1"/>
+        <circle cx="0" cy="-2" r="2.4" fill="#fff3e6" opacity=".9"/>
+      </g>
+
+      <!-- 迷雾 -->
+      <g id="fogGroup"></g>
+
+      <!-- 图例 -->
+      <g transform="translate(28,26)" opacity=".85">
+        <text class="label big" x="0" y="0">七灯之地</text>
+        <text class="label" x="0" y="22" style="font-size:11px;fill:#6b6254">点击任一地点查看；点亮过的地点会记住</text>
+      </g>
+    </svg>
+  </div>
+
+  <aside>
+    <div class="tabs">
+      <div class="tab on" data-tab="place">地点</div>
+      <div class="tab" data-tab="roll">掷骰</div>
+      <div class="tab" data-tab="rules">规则</div>
+    </div>
+
+    <div class="body" id="panePlace">
+      <h2 id="pName">瑟兰 · 第七灯</h2>
+      <div class="meta" id="pMeta">城镇 · 安全 · 灯明度 3/10</div>
+      <p id="pDesc">城墙是石头和旧船板拼的。灯在塔顶，只剩下三成，颜色很淡，像黄昏被人兑了水。</p>
+      <h3>可做之事</h3>
+      <div id="pActs"></div>
+      <h3>首次到访</h3>
+      <p id="pFirst" style="color:#5b5346">—</p>
+      <div class="row">
+        <button class="primary" id="btnGo">移动到此处</button>
+        <button id="btnReveal">开启迷雾（探索模式）</button>
+      </div>
+      <div class="hint">移动会消耗 1 个探索回合，并触发一次天气与遭遇判定。</div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div class="body" id="paneRoll" style="display:none">
+      <h2>掷骰</h2>
+      <div class="rollmod">
+        <select id="attr">
+          <option value="str">力量 STR</option>
+          <option value="dex">敏捷 DEX</option>
+          <option value="con">体质 CON</option>
+          <option value="int">智力 INT</option>
+          <option value="wis">感知 WIS</option>
+          <option value="cha">魅力 CHA</option>
+        </select>
+        <input id="mod" type="number" value="2" min="-5" max="12" title="调整+熟练">
+        <select id="adv"><option value="0">普通</option><option value="1">优势</option><option value="-1">劣势</option></select>
+        <button class="primary" id="btnD20">d20</button>
+      </div>
+      <div class="big" id="rollOut">—</div>
+      <div class="hint" id="rollHint">选属性、填调整值，掷一次看看。</div>
+      <div class="row" style="margin-top:14px">
+        <button id="btn60">d6 天气</button>
+        <button id="btn80">d8 伤害</button>
+        <button id="btn20">d20 遭遇</button>
+      </div>
+      <h3>难度参考</h3>
+      <p style="font-size:12.5px;line-height:1.9;color:#4a4338">
+        容易 10 · 普通 13 · 困难 16 · 极难 20 · 几乎不可能 25<br>
+        自然 20＝大成功（额外好处）；自然 1＝大失败（留下后果）
+      </p>
+    </div>
+
+    <div class="body" id="paneRules" style="display:none">
+      <h2>跑团速查</h2>
+      <div class="stat">
+        <div><span>检定</span><b>d20+调整</b></div>
+        <div><span>施法成本</span><b>1 段记忆</b></div>
+      </div>
+      <h3>三资源</h3>
+      <p style="font-size:12.5px;line-height:1.9">HP 归零进濒死（三轮死豁）；精力用于纹术与奔跑；<b>记忆是施法唯一的货币</b>——每用一次，划掉一段具体的往事，这一局再也想不起来。</p>
+      <h3>抗灰</h3>
+      <p style="font-size:12.5px;line-height:1.9">d20+WIS：≥15 无恙；10–14 一段记忆发灰；5–9 忘掉正在做的事；≤4 忘掉一个人。</p>
+      <h3>灯</h3>
+      <p style="font-size:12.5px;line-height:1.9">每盏灯明度 0–10。补灯需要三选一：灯油（盐下矿）、守灯人的血（HP 上限 −1，永久）、留下一个人（NPC 永久留在那）。</p>
+      <h3>六结局</h3>
+      <p style="font-size:12.5px;line-height:1.9">第七盏灯亮着 / 无灯的活法 / 旧都的账清了 / 空 / 一盏没用的灯 / 被灰吃掉。</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+const PLACES = {
+  seran: {
+    name: "瑟兰 · 第七灯", meta: "城镇 · 安全 · 灯明度 3/10",
+    desc: "城墙是石头和旧船板拼的。灯在塔顶，只剩下三成，颜色很淡，像黄昏被人兑了水。街上的人不太说话，但会看你。",
+    acts: ["找瞎眼守灯人恩伯", "问孩子舒要一张手绘地图", "在灰市客塔奇那里卖一段记忆", "看看灯"],
+    first: "你第一次看见这盏灯，以为天亮了——其实只是灯。",
+    x: 320, y: 520, danger: 0
+  },
+  ashfield: {
+    name: "灰原", meta: "荒野 · 危险 4 · 无灯",
+    desc: "一片白。不是雪，是灰落得太厚。走进去要绑绳子，出来要数人数——不是怕走散，是怕有人已经不记得自己为什么要走。",
+    acts: ["绑绳子再进（安全些，慢）", "直接穿过去（快，抗灰劣势）", "找追迹者珂带路"],
+    first: "你踩下去，没有声音。灰下面是很久以前的草地。",
+    x: 452, y: 214, danger: 4
+  },
+  pass: {
+    name: "断桥谷", meta: "关隘 · 危险 2 · 桥断三百年",
+    desc: "谷口的风一直在响，像有人在很远的地方拖铁链。桥只剩一半，另一半在谷底，长满了灰。",
+    acts: ["修桥（缺人手与材料）", "从桥架爬过去", "绕谷底走（要走两天）"],
+    first: "你站在断口往上看，第一次觉得天真的很空。",
+    x: 470, y: 388, danger: 2
+  },
+  ruin: {
+    name: "旧都 · 卡尔隆", meta: "废墟 · 危险 3 · 灯明度 9/10",
+    desc: "灯最亮的城，也是最早出问题的城。街上还有人在走，走得很有秩序，但一件事都不做。",
+    acts: ["见灯卫队长索兰", "听旧都的钟说话", "找旧器匠老图恩", "看那盏还没枯的灯"],
+    first: "你第一次走进有颜色的地方，眼睛有点疼。",
+    x: 640, y: 128, danger: 3
+  },
+  mine: {
+    name: "盐下矿", meta: "矿脉 · 危险 3 · 灯油的来源",
+    desc: "坑道往下，越深越热。有时候能听见有人在敲墙，节奏很稳，像在数。",
+    acts: ["往下走（听敲墙声）", "装一桶灯油", "看矿工的排班"],
+    first: "你听见敲墙声的那一刻，它停了一下。",
+    x: 258, y: 382, danger: 3
+  },
+  forest: {
+    name: "绿帷林", meta: "森林 · 危险 2 · 灰进不来",
+    desc: "树会记住人。你在里面待过多久，树都知道。灰到林边就停住，像碰到了一堵看不见的墙。",
+    acts: ["问树（纹术师说可以）", "找无灯之民的营地", "在里面睡一夜（不做抗灰检定）"],
+    first: "你走进去，忽然想起一件很久以前的事。",
+    x: 760, y: 432, danger: 2
+  },
+  sea: {
+    name: "黑潮岸", meta: "海岸 · 危险 4 · 退潮才露",
+    desc: "海是灰的。退潮时露出铁一样的旧世界残骸，长得不像任何现在的东西。",
+    acts: ["退潮时下去捡", "看远处那根露出水面的柱子", "等潮"],
+    first: "你第一次摸到旧世界的东西：冷的，比灰冷。",
+    x: 140, y: 592, danger: 4
+  }
+};
+
+const WEATHER = ["灰雨（抗灰劣势）","无风（声音传得远）","冷（精力 −1）","雾（察觉劣势）","灯潮（圣灯术 +1）","静（无遭遇）"];
+
+let state = { at: "seran", turn: 1, visited: new Set(["seran"]), weather: WEATHER[5], fogOn: false };
+
+const $ = (s) => document.querySelector(s);
+const svg = $("#map");
+
+/* ── 迷雾：未到访的地方盖一层 ── */
+function drawFog(){
+  const g = $("#fogGroup");
+  g.innerHTML = "";
+  if (!state.fogOn) return;
+  Object.entries(PLACES).forEach(([k, p]) => {
+    if (state.visited.has(k)) return;
+    const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx", p.x); c.setAttribute("cy", p.y);
+    c.setAttribute("r", 96); c.setAttribute("fill","url(#fogG)"); c.setAttribute("class","fog");
+    g.appendChild(c);
+  });
+}
+
+/* ── 地点面板 ── */
+function showPlace(k){
+  const p = PLACES[k];
+  if (!p) return;
+  $("#pName").textContent = p.name;
+  $("#pMeta").textContent = p.meta;
+  $("#pDesc").textContent = p.desc;
+  $("#pActs").innerHTML = p.acts.map(a => `<span class="tag">${a}</span>`).join("");
+  $("#pFirst").textContent = state.visited.has(k) ? "（已到访）" + p.first : "（未到访）";
+  $("#btnGo").disabled = (k === state.at);
+  $("#btnGo").textContent = (k === state.at) ? "你就在这里" : "移动到此处";
+  $("#btnGo").dataset.k = k;
+  document.querySelectorAll(".node").forEach(n => n.classList.toggle("on", n.dataset.k === k));
+}
+
+/* ── 移动 ── */
+function moveTo(k){
+  if (k === state.at) return;
+  const p = PLACES[k];
+  state.at = k;
+  state.turn += 1;
+  const wasNew = !state.visited.has(k);
+  state.visited.add(k);
+  // 玩家标记
+  $("#player").setAttribute("transform", `translate(${p.x},${p.y + 18})`);
+  // 天气与遭遇
+  state.weather = WEATHER[Math.floor(Math.random()*6)];
+  $("#chipTurn").textContent = `第 ${state.turn} 回合`;
+  $("#chipWeather").textContent = `天气：${state.weather.split("（")[0]}`;
+  $("#chipHere").textContent = `所在：${p.name.split(" ·")[0]}`;
+  log(`移动到 ${p.name}，耗 1 回合。天气：${state.weather}。`);
+  if (p.danger > 0) {
+    const roll = 1 + Math.floor(Math.random()*20);
+    const hit = roll <= p.danger * 2 + 2;
+    log(`遭遇判定 d20 = ${roll} ${hit ? "→ 有东西在路上" : "→ 一路无事"}`);
+    if (hit) log("（要不要打，由你决定——我按跑团规则接。）");
+  }
+  if (wasNew) log(`首次抵达：${p.first}`);
+  drawFog(); showPlace(k);
+}
+
+function log(t){
+  const el = $("#log");
+  const d = document.createElement("div");
+  d.textContent = "· " + t;
+  el.prepend(d);
+  while (el.children.length > 14) el.lastChild.remove();
+}
+
+/* ── 交互绑定 ── */
+document.querySelectorAll(".node").forEach(n => {
+  n.addEventListener("click", () => showPlace(n.dataset.k));
+});
+document.querySelectorAll(".region").forEach(n => {
+  n.addEventListener("click", () => showPlace(n.dataset.k));
+});
+$("#btnGo").addEventListener("click", (e) => moveTo(e.target.dataset.k));
+$("#btnReveal").addEventListener("click", () => {
+  state.fogOn = !state.fogOn;
+  if (!state.fogOn) Object.keys(PLACES).forEach(k => state.visited.add(k));
+  drawFog();
+  $("#btnReveal").textContent = state.fogOn ? "关闭迷雾（全览）" : "开启迷雾（探索模式）";
+  log(state.fogOn ? "迷雾开启：没走过的地方看不见了" : "迷雾关闭：全图可见");
+});
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+    t.classList.add("on");
+    const k = t.dataset.tab;
+    $("#panePlace").style.display = k === "place" ? "block" : "none";
+    $("#paneRoll").style.display  = k === "roll"  ? "block" : "none";
+    $("#paneRules").style.display = k === "rules" ? "block" : "none";
+  });
+});
+
+/* ── 掷骰 ── */
+function d(n){ return 1 + Math.floor(Math.random()*n); }
+function rollD20(){
+  const mod = parseInt($("#mod").value || "0", 10);
+  const adv = parseInt($("#adv").value, 10);
+  let a = d(20), b = d(20), raw = a;
+  let note = "";
+  if (adv === 1) { raw = Math.max(a,b); note = `（优势 ${a}/${b} 取高）`; }
+  if (adv === -1) { raw = Math.min(a,b); note = `（劣势 ${a}/${b} 取低）`; }
+  const total = raw + mod;
+  const tier = total >= 25 ? "几乎不可能也做到了" : total >= 20 ? "极难" : total >= 16 ? "困难" : total >= 13 ? "普通" : total >= 10 ? "容易" : "失败";
+  $("#rollOut").textContent = `${total}`;
+  let hint = `d20 = ${raw} ${note}　调整 ${mod >= 0 ? "+" : ""}${mod}　→ 达到「${tier}」`;
+  if (raw === 20) hint += "　★ 大成功：额外给一个好处";
+  if (raw === 1)  hint += "　✖ 大失败：留下一个后果";
+  $("#rollHint").textContent = hint;
+  log(`检定 d20=${raw}${mod>=0?"+":""}${mod} → ${total}`);
+}
+$("#btnD20").addEventListener("click", rollD20);
+$("#btn60").addEventListener("click", () => {
+  const r = d(6); $("#rollOut").textContent = r;
+  $("#rollHint").textContent = `d6 = ${r}　天气：${WEATHER[r-1]}`;
+  state.weather = WEATHER[r-1];
+  $("#chipWeather").textContent = `天气：${state.weather.split("（")[0]}`;
+});
+$("#btn80").addEventListener("click", () => {
+  const r = d(8); $("#rollOut").textContent = r;
+  $("#rollHint").textContent = `d8 = ${r}　伤害`;
+});
+$("#btn20").addEventListener("click", () => {
+  const r = d(20); $("#rollOut").textContent = r;
+  $("#rollHint").textContent = `d20 = ${r}　遭遇判定（越低越糟）`;
+});
+
+/* ── 初始化 ── */
+drawFog();
+showPlace("seran");
+log("你站在瑟兰的城墙下。灯在塔顶，只剩三成。");
+</script>
+</body>
+</html>

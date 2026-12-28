@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg id="worldmap" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="泰拉瑟世界地图">
+  <defs>
+    <radialGradient id="oceanGrad" cx="50%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#cfe6f2"/>
+      <stop offset="60%" stop-color="#a8cfe0"/>
+      <stop offset="100%" stop-color="#7fb3cc"/>
+    </radialGradient>
+    <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ece4cc"/>
+      <stop offset="100%" stop-color="#d8c9a5"/>
+    </linearGradient>
+    <filter id="landShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="3" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+    <clipPath id="landClip">
+      <path d="M 235,115 C 285,75 375,80 445,92 C 515,104 575,72 655,88 C 735,104 805,145 835,205 C 860,258 852,315 832,370 C 812,425 788,485 738,535 C 688,585 598,618 508,612 C 418,606 328,586 268,546 C 208,506 163,452 153,392 C 143,332 158,272 178,212 C 193,167 212,137 235,115 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 海洋 -->
+  <rect width="1000" height="720" fill="url(#oceanGrad)"/>
+
+  <!-- 海面纹理 -->
+  <g stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5" fill="none">
+    <path d="M 60,120 q 25,-10 50,0 t 50,0 t 50,0"/>
+    <path d="M 780,80 q 25,-10 50,0 t 50,0"/>
+    <path d="M 80,620 q 30,-10 60,0 t 60,0"/>
+    <path d="M 820,640 q 30,-10 60,0 t 60,0"/>
+    <path d="M 120,400 q 30,-10 60,0 t 60,0"/>
+  </g>
+
+  <!-- 大陆 -->
+  <path d="M 235,115 C 285,75 375,80 445,92 C 515,104 575,72 655,88 C 735,104 805,145 835,205 C 860,258 852,315 832,370 C 812,425 788,485 738,535 C 688,585 598,618 508,612 C 418,606 328,586 268,546 C 208,506 163,452 153,392 C 143,332 158,272 178,212 C 193,167 212,137 235,115 Z" fill="url(#landGrad)" stroke="#8a7a5a" stroke-width="3" filter="url(#landShadow)"/>
+
+  <!-- 区域色块 -->
+  <g clip-path="url(#landClip)">
+    <ellipse cx="490" cy="145" rx="300" ry="58" fill="#b8b8a6" opacity="0.45"/>
+    <ellipse cx="275" cy="275" rx="108" ry="102" fill="#5a9e4a" opacity="0.38"/>
+    <ellipse cx="735" cy="235" rx="102" ry="92" fill="#9a8a7a" opacity="0.42"/>
+    <ellipse cx="505" cy="315" rx="162" ry="122" fill="#c8b890" opacity="0.40"/>
+    <ellipse cx="510" cy="200" rx="96" ry="72" fill="#9a7ab0" opacity="0.42"/>
+    <ellipse cx="500" cy="475" rx="168" ry="78" fill="#a8c860" opacity="0.38"/>
+    <ellipse cx="260" cy="445" rx="108" ry="106" fill="#c8a878" opacity="0.42"/>
+    <ellipse cx="555" cy="565" rx="178" ry="56" fill="#7ab8d8" opacity="0.38"/>
+    <ellipse cx="725" cy="505" rx="86" ry="66" fill="#d0a860" opacity="0.40"/>
+
+    <!-- 河流 -->
+    <path d="M 480,165 C 465,215 495,275 485,335 C 475,395 505,455 525,515 C 535,545 542,565 548,590" fill="none" stroke="#4a90c2" stroke-width="5" opacity="0.85"/>
+    <path d="M 340,185 C 370,235 420,275 480,300" fill="none" stroke="#4a90c2" stroke-width="3" opacity="0.75"/>
+    <path d="M 620,250 C 600,300 570,340 530,380" fill="none" stroke="#4a90c2" stroke-width="3" opacity="0.7"/>
+  </g>
+
+  <!-- 霜脊山脉 -->
+  <g fill="#8a8a7a" stroke="#6a6a5a" stroke-width="1.2">
+    <polygon points="250,180 270,122 290,180"/>
+    <polygon points="310,172 335,108 360,172"/>
+    <polygon points="380,166 405,102 430,166"/>
+    <polygon points="450,160 475,96 500,160"/>
+    <polygon points="520,163 545,100 570,163"/>
+    <polygon points="590,169 615,112 640,169"/>
+    <polygon points="660,176 685,122 710,176"/>
+    <polygon points="720,188 745,138 770,188"/>
+  </g>
+
+  <!-- 石炉山脉 -->
+  <g fill="#8a7a6a" stroke="#5a4a3a" stroke-width="1.2">
+    <polygon points="675,285 698,222 721,285"/>
+    <polygon points="728,275 750,208 772,275"/>
+    <polygon points="782,288 804,228 826,288"/>
+    <polygon points="705,222 725,162 745,222"/>
+  </g>
+
+  <!-- 森林符号 -->
+  <g fill="#3a7a2a" opacity="0.62">
+    <circle cx="230" cy="240" r="8"/>
+    <circle cx="262" cy="218" r="7"/>
+    <circle cx="292" cy="252" r="9"/>
+    <circle cx="248" cy="292" r="7"/>
+    <circle cx="312" cy="302" r="8"/>
+    <circle cx="270" cy="332" r="6"/>
+    <circle cx="322" cy="248" r="6"/>
+    <circle cx="205" cy="300" r="6"/>
+  </g>
+  <g fill="#4a8a3a" opacity="0.45">
+    <circle cx="420" cy="470" r="5"/>
+    <circle cx="455" cy="500" r="4"/>
+    <circle cx="600" cy="460" r="5"/>
+    <circle cx="640" cy="490" r="4"/>
+    <circle cx="380" cy="510" r="4"/>
+  </g>
+
+  <!-- 道路 -->
+  <g fill="none" stroke="#8a6a3a" stroke-width="2.5" stroke-dasharray="7,6" opacity="0.72">
+    <path d="M 280,270 C 330,330 400,400 470,450"/>
+    <path d="M 730,240 C 650,280 580,340 520,430"/>
+    <path d="M 500,480 C 520,520 535,545 550,565"/>
+    <path d="M 570,570 C 630,560 690,530 720,510"/>
+    <path d="M 740,260 C 760,350 750,430 730,490"/>
+    <path d="M 460,155 C 400,190 340,225 290,260"/>
+  </g>
+
+  <!-- 沿海航线 -->
+  <path d="M 560,585 C 620,600 680,570 725,535" fill="none" stroke="#3a7aa8" stroke-width="2" stroke-dasharray="3,7" opacity="0.6"/>
+
+  <!-- 小岛 -->
+  <ellipse cx="860" cy="470" rx="26" ry="16" fill="#d8c9a5" stroke="#8a7a5a" stroke-width="2"/>
+  <ellipse cx="895" cy="505" rx="16" ry="10" fill="#d8c9a5" stroke="#8a7a5a" stroke-width="2"/>
+
+  <!-- 区域标签 -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" font-weight="700" fill="#3a3a3a" text-anchor="middle">
+    <text x="490" y="118">霜脊山脉</text>
+    <text x="270" y="205">星辉森林</text>
+    <text x="735" y="168">石炉山脉</text>
+    <text x="505" y="358">龙脊原</text>
+    <text x="510" y="155">星落废墟</text>
+    <text x="500" y="510">翠野平原</text>
+    <text x="255" y="505">灰烬荒原</text>
+    <text x="555" y="602">海潮海岸</text>
+    <text x="725" y="562">齿轮湾</text>
+  </g>
+
+  <!-- 城市 -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#2a2a2a">
+    <!-- 霜牙堡 -->
+    <circle cx="460" cy="155" r="6" fill="#2c5f8a" stroke="#fff" stroke-width="2"/>
+    <text x="460" y="142" text-anchor="middle">霜牙堡</text>
+
+    <!-- 伊瑟兰 -->
+    <circle cx="280" cy="270" r="8" fill="#2e7d32" stroke="#fff" stroke-width="2"/>
+    <text x="280" y="255" text-anchor="middle">伊瑟兰</text>
+
+    <!-- 石炉城 -->
+    <circle cx="735" cy="235" r="8" fill="#6d4c41" stroke="#fff" stroke-width="2"/>
+    <text x="735" y="220" text-anchor="middle">石炉城</text>
+
+    <!-- 暗影城 -->
+    <circle cx="695" cy="292" r="6" fill="#4a148c" stroke="#fff" stroke-width="2"/>
+    <text x="695" y="312" text-anchor="middle">暗影城</text>
+
+    <!-- 龙眠城废墟 -->
+    <circle cx="520" cy="225" r="7" fill="#7b1fa2" stroke="#fff" stroke-width="2"/>
+    <text x="520" y="212" text-anchor="middle">龙眠城</text>
+
+    <!-- 银穗城 -->
+    <circle cx="500" cy="470" r="8" fill="#c0392b" stroke="#fff" stroke-width="2"/>
+    <text x="500" y="455" text-anchor="middle">银穗城</text>
+
+    <!-- 潮汐城 -->
+    <circle cx="550" cy="570" r="8" fill="#0277bd" stroke="#fff" stroke-width="2"/>
+    <text x="550" y="555" text-anchor="middle">潮汐城</text>
+
+    <!-- 齿轮港 -->
+    <circle cx="725" cy="505" r="8" fill="#ef6c00" stroke="#fff" stroke-width="2"/>
+    <text x="725" y="490" text-anchor="middle">齿轮港</text>
+
+    <!-- 荒原集会 -->
+    <circle cx="260" cy="445" r="6" fill="#8d6e63" stroke="#fff" stroke-width="2"/>
+    <text x="260" y="430" text-anchor="middle">荒原集会</text>
+  </g>
+
+  <!-- 罗盘 -->
+  <g transform="translate(905,95)">
+    <circle r="34" fill="#f5f0e0" stroke="#6a5a3a" stroke-width="2"/>
+    <polygon points="0,-28 7,0 0,28 -7,0" fill="#8a2a2a"/>
+    <polygon points="0,-28 -7,0 0,0" fill="#c0392b"/>
+    <polygon points="0,28 7,0 0,0" fill="#555"/>
+    <text x="0" y="-36" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#3a3a3a">北</text>
+  </g>
+
+  <!-- 比例尺 -->
+  <g transform="translate(60,665)">
+    <line x1="0" y1="0" x2="160" y2="0" stroke="#3a3a3a" stroke-width="3"/>
+    <line x1="0" y1="-5" x2="0" y2="5" stroke="#3a3a3a" stroke-width="2"/>
+    <line x1="80" y1="-5" x2="80" y2="5" stroke="#3a3a3a" stroke-width="2"/>
+    <line x1="160" y1="-5" x2="160" y2="5" stroke="#3a3a3a" stroke-width="2"/>
+    <text x="0" y="20" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#3a3a3a">0</text>
+    <text x="80" y="20" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#3a3a3a">150 里</text>
+    <text x="160" y="20" text-anchor="end" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#3a3a3a">300 里</text>
+  </g>
+</svg>

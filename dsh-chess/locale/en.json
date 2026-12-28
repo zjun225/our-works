@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Chess",
+    "description": "A chess board inside DSH with a 3D tilt and thick board edge. The board is a clean black-and-white grid (ivory-white and charcoal squares) in a polished gold-brass metal frame. The pieces are lichess's 3D Staunton \"Metal\" renders (MIT, James Clarke) — silver-white for White, dark steel for Black — with transparent backgrounds and shadows; they lift on hover or selection, and bishops and knights swap to flipped images when the board is flipped. Sound effects are CC0 recordings of real wooden chess pieces (place, capture, slide, board setup) with a few synthesized notes on top, and an audio on/off toggle sits beside the title. Play the built-in three-level AI (you are White) or a friend. Click a piece, then a square — dots are legal moves, rings are captures, red means check. Undo, flip, hints and promotion are included, with full rules for castling, en passant, checkmate, stalemate, threefold repetition and the fifty-move rule. The game is saved on this machine; open it from the chess icon in the sidebar."
+  }
+}

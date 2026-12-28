@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>七灯之地 · 跑团式文游</title>
+<style>
+:root{
+  --bg:#0b0f14; --panel:#12161b; --panel2:#161c23; --line:#232a33;
+  --ink:#dfe5ee; --dim:#78828f; --teal:#8FBCBB; --blue:#88C0D0;
+  --orange:#D08770; --red:#FF7B72; --green:#A3BE8C; --gold:#EBCB8B; --purple:#B48EAD;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;font-size:14px;
+}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:14px;margin:0;letter-spacing:.18em;color:var(--teal);font-weight:600}
+.chip{font-size:11.5px;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:2px 9px}
+.chip b{color:var(--ink);font-weight:600}
+.sp{flex:1}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;min-width:0;position:relative;overflow:hidden;background:#0d1218}
+svg{display:block;width:100%;height:100%}
+aside{width:330px;flex:0 0 auto;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tab{flex:1;padding:9px 0;text-align:center;font-size:12px;color:var(--dim);cursor:pointer;letter-spacing:.1em}
+.tab.on{color:var(--ink);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--gold)}
+.pane{flex:1;overflow:auto;padding:14px;display:none}
+.pane.on{display:block}
+h2{font-size:13px;margin:0 0 8px;letter-spacing:.12em;color:var(--teal)}
+p{line-height:1.85;margin:0 0 10px;color:#cfd6e0;font-size:13px}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px dashed #1d242c}
+.kv span:first-child{color:var(--dim)}
+.bar{height:6px;border-radius:3px;background:#1b222a;overflow:hidden;margin:3px 0 8px}
+.bar i{display:block;height:100%;background:var(--green)}
+.mem{font-size:12.5px;line-height:1.8;padding:5px 0;border-bottom:1px dashed #1d242c;color:#cdd4de}
+.mem.gone{color:#4a525c;text-decoration:line-through}
+.mem.grey{color:var(--gold)}
+#bottom{border-top:1px solid var(--line);background:var(--panel);padding:12px 16px 14px;min-height:150px;max-height:44vh;overflow:auto}
+.rg,.nd{cursor:pointer}
+.rg{transition:filter .18s}
+.rg:hover{filter:brightness(1.18)}
+.rd{fill:none;stroke:#6d7783;stroke-width:2;stroke-dasharray:7 6;opacity:.55}
+.rd.s{stroke:#4f6b7a;stroke-dasharray:3 7}
+.lb{font-size:13px;fill:#c3ccd6;letter-spacing:.14em;pointer-events:none;user-select:none}
+.nd .halo{opacity:.12;transition:opacity .2s}
+.nd:hover .halo,.nd.on .halo{opacity:.75}
+.fog{pointer-events:none}
+#sceneBox{display:none;font-size:14px;line-height:2.05;color:#e3e9f2;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0));
+  border-left:3px solid var(--gold);border-radius:6px;padding:14px 16px;margin-bottom:12px;max-height:250px;overflow:auto}
+#sceneBox.on{display:block}
+#sceneBox h3{margin:0 0 10px;font-size:14px;color:var(--gold);letter-spacing:.14em;font-weight:600}
+#sceneBox p{margin:0 0 10px;color:#dfe5ee}
+#sceneBox p:last-child{margin-bottom:0}
+#log{font-size:12.5px;line-height:1.85;color:#aab4c0;max-height:120px;overflow:auto;margin-bottom:12px}
+#log div{margin-bottom:2px}
+#log .warn{color:var(--orange)}
+#log .bad{color:var(--red)}
+#log .good{color:var(--green)}
+#log .say{color:#cfd6e0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button{
+  font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink);
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 14px;
+  transition:.15s;text-align:left;
+}
+button:hover:not(:disabled){background:#1e2630;border-color:#33404e}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:#233040;border-color:#3d5468}
+button.go:hover{background:#2a3a4d}
+button.danger{border-color:#5a2f2c;color:#f0b6b0}
+button small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+/* 开场 */
+#cover{position:fixed;inset:0;background:radial-gradient(900px 600px at 30% -10%,#16202a,#0b0f14 70%);
+  display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;overflow:auto}
+.sheet{width:min(880px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px}
+.sheet h1{font-size:20px;letter-spacing:.24em;color:var(--teal);margin:0 0 6px}
+.sheet .sub{color:var(--dim);font-size:12.5px;line-height:1.9;margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+label{font-size:12.5px;color:var(--dim)}
+input,select{font-family:inherit;font-size:13px;background:#0e1319;border:1px solid var(--line);
+  color:var(--ink);border-radius:6px;padding:7px 9px}
+input.wide{width:100%}
+.memline{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.memline .n{color:var(--gold);font-size:12px;width:16px;flex:0 0 auto}
+.memline input{flex:1}
+.job{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12.5px;flex:1 1 150px}
+.job.on{border-color:var(--gold);background:#1b2330}
+.talent{cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:12px;color:var(--dim)}
+.talent:hover{border-color:#3d5468;color:var(--ink)}
+.talent.on{border-color:var(--gold);background:#1b2330;color:var(--gold)}
+#talentRow{gap:6px}
+.job b{display:block;color:var(--teal);margin-bottom:3px}
+.job span{color:var(--dim);font-size:11.5px;line-height:1.6}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.8}
+.big{font-size:26px;font-weight:700;letter-spacing:.06em}
+.center{text-align:center}
+.warnbox{border:1px solid #5a2f2c;background:#1d1315;border-radius:8px;padding:10px;font-size:12.5px;color:#f0b6b0;line-height:1.8}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>七 灯 之 地</h1>
+  <span class="chip">第 <b id="cTurn">1</b> 回合</span>
+  <span class="chip">天气 <b id="cWeather">静</b></span>
+  <span class="chip">灯 <b id="cLamp">3</b>/10</span>
+  <span class="chip">所在 <b id="cHere">瑟兰</b></span>
+  <span class="chip">种子 <b id="cSeed">随机</b></span>
+  <span class="sp"></span>
+  <button id="btnSave" style="padding:5px 10px;font-size:12px">存档</button>
+  <button id="btnLoad" style="padding:5px 10px;font-size:12px">读档</button>
+</header>
+
+<main>
+  <div id="stage">
+    <svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="lampGlow"><stop offset="0%" stop-color="#f6d98a" stop-opacity=".95"/>
+          <stop offset="55%" stop-color="#e0a83c" stop-opacity=".30"/>
+          <stop offset="100%" stop-color="#e0a83c" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bgGlow"><stop offset="0%" stop-color="#1a2530" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#0b0f14" stop-opacity="1"/></radialGradient>
+      </defs>
+      <rect width="1000" height="700" fill="url(#bgGlow)"/>
+      <g id="dynMap"></g>
+      <g id="player" transform="translate(320,542)" style="transition:transform .45s">
+        <path d="M0 0 L -8 -16 L 0 -10 L 8 -16 Z" fill="#c8695f" stroke="#7d2c22" stroke-width="1"/>
+      </g>
+      <text id="mapRegion" x="28" y="40" style="font-size:15px;fill:#8FBCBB;letter-spacing:.22em">北境</text>
+      <text id="mapHint" x="28" y="64" style="font-size:11px;fill:#5b6672">点一个地点就走过去</text>
+    </svg>
+  </div>
+
+  <aside>
+    <div class="tabs">
+      <div class="tab on" data-pane="st">状态</div>
+      <div class="tab" data-pane="mm">记忆</div>
+      <div class="tab" data-pane="pt">人物</div>
+      <div class="tab" data-pane="ct">灯与城</div>
+      <div class="tab" data-pane="rg">地区</div>
+    </div>
+    <div class="pane on" id="pane-st"></div>
+    <div class="pane" id="pane-mm"></div>
+    <div class="pane" id="pane-pt"></div>
+    <div class="pane" id="pane-ct"></div>
+    <div class="pane" id="pane-rg"></div>
+  </aside>
+</main>
+
+<div id="bottom">
+  <div id="sceneBox"></div>
+  <div id="log"></div>
+  <div class="acts" id="acts"></div>
+</div>
+
+<div id="cover"></div>
+
+<script>

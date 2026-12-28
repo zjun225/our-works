@@ -1,0 +1,4 @@
+- insert:
+    - id: chess
+      name: '@local/chess'
+      config: {}

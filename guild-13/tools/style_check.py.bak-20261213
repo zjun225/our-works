@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+"""文风检查：按 docs/文风规范_v1.md 扫 data/story/*.json。
+
+查四类：
+  1. 禁句模板（不是…而是 / 从来不是 / 不仅仅是…更是 / 二元对立句）
+  2. 禁词（副词、空泛词），其中「似乎/仿佛/某种」每场最多 1 次
+  3. s="你" 的心里话里出现台词（「」）→ 等于替玩家说话
+  4. 连续 ≥3 行纯环境描写（没有人物动作/对话），提示可能刷环境
+
+用法：
+  python tools/style_check.py
+  python tools/style_check.py --scene cellar_3
+  python tools/style_check.py --quiet     # 只给汇总
+"""
+import argparse
+import glob
+import io
+import json
+import os
+import re
+import sys
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+
+STORY = r"D:\dswork\边境公会\data\story"
+
+BANNED_PATTERNS = [
+    (r"不是[^。！？]{0,18}[，,]?\s*而是", "不是…而是"),
+    (r"从来不是", "从来不是"),
+    (r"不仅仅是[^。！？]{0,20}更是", "不仅仅是…更是"),
+    (r"不是[^。！？]{0,12}，(?:而是|是那种)", "二元对比句"),
+]
+
+# 词 -> 每场允许次数（0 = 一次都不该有）
+BANNED_WORDS = {
+    "微不可查": 0, "不易察觉": 0, "不由得": 0, "不禁": 0, "随即": 0,
+    "片刻后": 0, "只见": 0, "就在这时": 0, "缓缓": 0, "淡淡": 0,
+    "深刻地": 0, "无比": 0, "极其": 0, "格外": 0, "至关": 0,
+    "关键性": 0, "错综复杂": 0, "交织": 0, "谱写": 0, "画卷": 0,
+    "织锦": 0, "镌刻": 0, "烙印": 0,
+    "似乎": 1, "仿佛": 1, "某种": 1,
+}
+
+# 明显是"环境描写"的句子特征（用于连续三句检测的粗筛）
+ENV_HINTS = ("墙", "门", "地", "石", "木头", "风", "水", "光", "味道", "气味",
+             "屋顶", "台阶", "窗", "火", "灰", "铁", "草", "雪", "雨", "沙", "声")
+
+
+def load_scenes():
+    scenes = {}
+    for f in sorted(glob.glob(os.path.join(STORY, "*.json"))):
+        d = json.load(open(f, encoding="utf-8"))
+        for sid, sc in d.items():
+            sc["_file"] = os.path.basename(f)
+            scenes[sid] = sc
+    return scenes
+
+
+def check_scene(sid, sc):
+    problems = []
+    lines = sc.get("lines", [])
+    whole = "\n".join(str(l.get("t", "")) for l in lines)
+
+    # 1. 禁句
+    for pat, name in BANNED_PATTERNS:
+        for m in re.finditer(pat, whole):
+            frag = whole[max(0, m.start() - 8):m.end() + 8].replace("\n", " ")
+            problems.append(("禁句", name, frag))
+
+    # 2. 禁词
+    for w, limit in BANNED_WORDS.items():
+        n = whole.count(w)
+        if n > limit:
+            problems.append(("禁词", f"{w}（{n} 次，上限 {limit}）", ""))
+
+    # 3. s="你" 里出现台词
+    for i, l in enumerate(lines):
+        if str(l.get("s", "")) == "你" and ("「" in str(l.get("t", "")) or "」" in str(l.get("t", ""))):
+            problems.append(("替玩家说话", f"第 {i+1} 行", str(l.get("t", ""))[:40]))
+
+    # 4. 连续三句纯环境描写
+    run = 0
+    run_start = 0
+    for i, l in enumerate(lines):
+        t = str(l.get("t", ""))
+        s = str(l.get("s", ""))
+        # 以「（」开头的是心声，不算环境描写
+        is_env = (s == "") and not t.startswith("（") and any(h in t for h in ENV_HINTS) \
+            and ("你" not in t) and ("他" not in t) and ("她" not in t)
+        if is_env:
+            if run == 0:
+                run_start = i + 1
+            run += 1
+            if run == 4:   # 规范是「连续不超过三句」，第四句才算犯
+                problems.append(("连续环境描写", f"第 {run_start}-{i+1} 行（{run} 句）", t[:40]))
+                break
+        else:
+            run = 0
+
+    # 5. 至少一个数值/flag 变化
+    changed = False
+    for ch in sc.get("choices", []):
+        eff = ch.get("do") or {}
+        if any(k in eff for k in ("flag", "flags", "money", "exp", "hp", "mp", "rank", "item", "quest", "done_quest")):
+            changed = True
+    ext = sc.get("extended") or {}
+    if ext:
+        changed = True
+    # 日常/环境场景是状态描写，本来就不该刷数值；剧情场景必须至少有一个变化
+    if not changed and str(sc.get("kind", "")) != "ambient":
+        problems.append(("没有数值变化", "choices 里没有任何 flag/钱/经验变化", ""))
+
+    return problems
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scene", default="")
+    ap.add_argument("--quiet", action="store_true")
+    args = ap.parse_args()
+
+    scenes = load_scenes()
+    if args.scene:
+        if args.scene not in scenes:
+            print("没有这场戏:", args.scene)
+            return 1
+        scenes = {args.scene: scenes[args.scene]}
+
+    bad = 0
+    total = 0
+    for sid, sc in scenes.items():
+        total += 1
+        probs = check_scene(sid, sc)
+        if probs:
+            bad += 1
+            if not args.quiet:
+                print(f"\n✗ {sid}  （{sc.get('_file', '')}）")
+                for kind, detail, frag in probs:
+                    print(f"    [{kind}] {detail}" + (f"  … {frag}" if frag else ""))
+
+    print(f"\n=== 文风检查：{total} 场，{bad} 场有问题 ===")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

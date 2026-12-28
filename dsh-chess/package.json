@@ -1,0 +1,21 @@
+{
+  "name": "@local/chess",
+  "version": "1.9.0",
+  "private": true,
+  "type": "module",
+  "description": "A chess board inside DSH: play the built-in three-level AI (you are White) or a friend, with undo, flip, hints, promotion and full rules.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "README.md", "icon.svg", "sounds", "pieces"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

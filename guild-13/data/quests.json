@@ -1,0 +1,35 @@
+{
+  "cellar_water": {
+    "name": "地窖里的水声",
+    "giver": "受付娘",
+    "place": "inn",
+    "deadline": 8,
+    "brief": "渡鸦旅店的地窖，往下走有声音。老板说水不定从哪儿来。",
+    "accept_flag": "take_cellar",
+    "done_flag": "cellar_done",
+    "reward": { "money": 260, "exp": 45, "rank": 0 },
+    "fail_text": "期限过了，旅店那边没再来催。受付娘把单子从板上撕了下来。"
+  },
+  "market_cat": {
+    "name": "集市的那只猫",
+    "giver": "卖绳子的老人",
+    "place": "market",
+    "deadline": 6,
+    "brief": "老人的猫跑丢了。他说猫认人不认路，见着叫一声就行。",
+    "accept_flag": "take_market",
+    "done_flag": "found_cat",
+    "reward": { "money": 60, "exp": 20, "rank": 0 },
+    "fail_text": "猫自己回去了。老人没提这件事，只是绳子的价钱涨了。"
+  },
+  "forest_wood": {
+    "name": "林边的柴",
+    "giver": "受付娘",
+    "place": "forest",
+    "deadline": 6,
+    "brief": "林边那户人家病了，缺一冬的柴。林子里有东西在叫。",
+    "accept_flag": "take_forest",
+    "done_flag": "forest_wood_done",
+    "reward": { "money": 90, "exp": 30, "rank": 0 },
+    "fail_text": "柴没送到。那户人家后来自己砍了，砍到一半就停了。"
+  }
+}
